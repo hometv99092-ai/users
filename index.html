@@ -1,0 +1,126 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>Login + OTP Forget Password</title>
+<style>
+body { font-family: Arial; text-align: center; margin-top:50px; }
+input { padding:10px; margin:5px; }
+button { padding:10px 20px; cursor:pointer; }
+#forget, #otpSection, #welcome { display:none; margin-top:20px; }
+</style>
+</head>
+<body>
+
+<h2>Login</h2>
+<input id="username" placeholder="Username"><br>
+<input id="email" placeholder="Email"><br>
+<input id="password" type="password" placeholder="Password"><br>
+<button onclick="login()">Login</button>
+
+<div id="welcome">
+  <h3>Welcome, <span id="user"></span>!</h3>
+  <button onclick="signOut()">Sign Out</button>
+</div>
+
+<p>
+<a href="#" onclick="showForget()">Forget Password?</a>
+</p>
+
+<div id="forget">
+  <h3>Forget Password</h3>
+  <input id="forgetEmail" placeholder="Enter Email"><br>
+  <button onclick="sendOTP()">Send OTP</button>
+
+  <div id="otpSection">
+    <input id="otp" placeholder="Enter OTP"><br>
+    <button onclick="verifyOTP()">Verify OTP</button>
+  </div>
+</div>
+
+<script>
+// তোমার Apps Script URL
+const API = "https://script.google.com/macros/s/AKfycbzMecJhJEzC5TMpt3f0OmAjOOzLuqHvFn4JkJzfJNEouX--o2R2b8qL3SdxXIkyldRIQQ/exec";
+
+// LOGIN FUNCTION
+function login(){
+  fetch(API,{
+    method:"POST",
+    headers: { "Content-Type": "application/json" },
+    body:JSON.stringify({
+      action:"login",
+      username:username.value,
+      email:email.value,
+      password:password.value
+    })
+  })
+  .then(res=>res.json())
+  .then(d=>{
+    console.log(d);
+    alert("Login saved!");
+    document.getElementById("welcome").style.display="block";
+    document.getElementById("user").innerText=username.value;
+  })
+  .catch(err=>console.error(err));
+}
+
+// SIGN OUT FUNCTION
+function signOut(){
+  document.getElementById("welcome").style.display="none";
+  username.value=""; email.value=""; password.value="";
+}
+
+// SHOW FORGET PASSWORD SECTION
+function showForget(){
+  document.getElementById("forget").style.display="block";
+}
+
+// SEND OTP FUNCTION
+function sendOTP(){
+  fetch(API,{
+    method:"POST",
+    headers: { "Content-Type": "application/json" },
+    body:JSON.stringify({
+      action:"send_otp",
+      email:forgetEmail.value
+    })
+  })
+  .then(res=>res.json())
+  .then(d=>{
+    console.log(d);
+    if(d.status==="otp_sent"){
+      alert("OTP sent to your email");
+      document.getElementById("otpSection").style.display="block";
+    } else {
+      alert("Email not found");
+    }
+  })
+  .catch(err=>console.error(err));
+}
+
+// VERIFY OTP FUNCTION
+function verifyOTP(){
+  fetch(API,{
+    method:"POST",
+    headers: { "Content-Type": "application/json" },
+    body:JSON.stringify({
+      action:"verify_otp",
+      email:forgetEmail.value,
+      otp:otp.value
+    })
+  })
+  .then(res=>res.json())
+  .then(d=>{
+    console.log(d);
+    if(d.status==="otp_verified"){
+      alert("OTP verified! Your password is: " + d.password);
+    } else {
+      alert("Invalid OTP");
+    }
+  })
+  .catch(err=>console.error(err));
+}
+</script>
+
+</body>
+</html>
